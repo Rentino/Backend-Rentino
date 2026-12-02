@@ -574,6 +574,20 @@ async function main(): Promise<void> {
     ]),
   );
 
+  // Categories dropped from the source list (e.g. "cars", #46) must not linger
+  // in an already-seeded database. An empty category is safe to delete; one
+  // that still holds listings is left alone rather than orphaning them.
+  const seededCategorySlugs = CATEGORIES.map((category) => category.slug);
+  const removedCategories = await prisma.category.deleteMany({
+    where: {
+      slug: { notIn: seededCategorySlugs },
+      gearItems: { none: {} },
+    },
+  });
+  if (removedCategories.count) {
+    console.log(`seed: removed ${removedCategories.count} stale category(ies)`);
+  }
+
   // --- gear ----------------------------------------------------------------
   const gearBySlug = new Map<string, { id: string; stock: number; pricePerDay: number }>();
   for (const item of GEAR) {
@@ -703,6 +717,7 @@ async function main(): Promise<void> {
       const transactionId = `SIM-SEED-${orderIndex}`;
       const completed = order.payment === PaymentStatus.COMPLETED;
       const paymentData = {
+        transactionId,
         rentalOrderId: order.id,
         userId: customer.id,
         amount: subtotal,
@@ -710,10 +725,13 @@ async function main(): Promise<void> {
         status: order.payment,
         paidAt: completed ? new Date() : null,
       };
+      // `rentalOrderId` is the natural key (one payment per order). Keying on
+      // `transactionId` instead would try to insert a second row whenever a
+      // payment was made through the app, and hit the unique constraint.
       await prisma.payment.upsert({
-        where: { transactionId },
+        where: { rentalOrderId: order.id },
         update: paymentData,
-        create: { ...paymentData, transactionId },
+        create: paymentData,
       });
     }
 
