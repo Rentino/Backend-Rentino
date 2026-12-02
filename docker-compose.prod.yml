@@ -1,0 +1,73 @@
+# Full Rentino stack in one command:
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Then open http://localhost:3000 — the API is on http://localhost:8000 and its
+# Swagger UI on http://localhost:8000/docs.
+#
+# For a real deployment on a server, copy `.env.production.example` to `.env`
+# next to this file and set CORS_ORIGINS / FRONTEND_URL / API_PUBLIC_URL to the
+# public origins. The defaults below are for a single-host demo.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: rentino-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rentino}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rentino}
+      POSTGRES_DB: ${POSTGRES_DB:-rentino}
+    volumes:
+      - rentino-pgdata-prod:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rentino} -d ${POSTGRES_DB:-rentino}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rentino-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rentino}:${POSTGRES_PASSWORD:-rentino}@postgres:5432/${POSTGRES_DB:-rentino}?schema=public
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:8000}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET is required}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+    ports:
+      - "8000:8000"
+    volumes:
+      - rentino-uploads:/app/uploads
+
+  web:
+    build:
+      context: ../Frontend-Rentino
+      dockerfile: Dockerfile
+      args:
+        # Baked into the browser bundle at build time, so it must be the URL the
+        # *browser* can reach, not the compose service name.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
+    container_name: rentino-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  rentino-pgdata-prod:
+  rentino-uploads:

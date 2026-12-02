@@ -168,7 +168,48 @@ npx prisma migrate deploy   # with DATABASE_URL pointing at rentino_test
 
 ---
 
-## 8. Project layout
+## 8. Deployment
+
+The repo ships a production Docker setup: `Dockerfile` (multi-stage, runs
+`prisma migrate deploy` at boot) and `docker-compose.prod.yml` (Postgres + API +
+web). The frontend is built from `../Frontend-Rentino` with its own Dockerfile.
+
+```bash
+# 1. Configure
+cp .env.production.example .env
+#    then set POSTGRES_PASSWORD, both JWT secrets (openssl rand -hex 32), and
+#    replace every localhost origin with your real domain.
+
+# 2. Build and start everything
+docker compose -f docker-compose.prod.yml up -d --build
+
+# 3. Check
+curl http://localhost:8000/health    # {"status":"ok","database":"up"}
+```
+
+What the compose file gives you:
+
+| Service | Port | Notes |
+|---|---|---|
+| `postgres` | internal | `postgres:17-alpine`, data in the `rentino-pgdata-prod` volume |
+| `api` | `8000` | applies migrations, then `node dist/main`; uploads in a volume |
+| `web` | `3000` | Next.js standalone server from the frontend image |
+
+The three public-origin variables must describe the address a **browser** uses,
+not the compose service name:
+
+- `CORS_ORIGINS` — must list the web origin exactly, or the API rejects it.
+- `FRONTEND_URL` — the simulated gateway redirects here after paying.
+- `NEXT_PUBLIC_API_URL` — baked into the browser bundle at build time, so a
+  change requires rebuilding the `web` image.
+
+Seeded demo accounts are for local demonstration only. On a real server, point
+`DATABASE_URL` at a managed Postgres, run `npx prisma migrate deploy`, and do not
+run the seed.
+
+---
+
+## 9. Project layout
 
 ```
 prisma/          schema.prisma, migrations/, seed.ts

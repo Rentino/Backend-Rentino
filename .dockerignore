@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.github
+*.log
+.env
+.env.*
+!.env.example
+uploads
+test
+tasks-probe.mjs
+coverage
