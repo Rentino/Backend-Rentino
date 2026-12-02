@@ -121,7 +121,7 @@ interface SeedGear {
 
 /**
  * `slug` is a stable identifier used as the upsert key, so it is intentionally
- * NOT renamed when a listing's display name changes (see `peugeot-206-tip2`
+ * NOT renamed when a listing's display name changes (see `nikon-z6-ii`
  * and `mountain-bike-29`). Renaming a slug would insert a duplicate row and
  * leave the original behind on the next seed run.
  *
@@ -130,66 +130,66 @@ interface SeedGear {
  * placeholder until a real photo is available.
  */
 const GEAR: SeedGear[] = [
-  // ---- Cars (provider@rentino.ir)
+  // ---- Cameras (provider@rentino.ir) — replaces the removed "cars" category
+  // so the catalog has no miscategorised vehicles (#46).
   {
-    slug: "pride-131-1400",
-    name: "پراید ۱۳۱ مدل ۱۴۰۰",
-    categorySlug: "sports",
+    slug: "nikon-z6-ii",
+    name: "دوربین نیکون Z6 II",
+    categorySlug: "cameras",
     providerEmail: "provider@rentino.ir",
-    brand: "سایپا",
+    brand: "Nikon",
     description:
-      "پراید ۱۳۱ مدل ۱۴۰۰، کم‌کارکرد (زیر ۴۰٬۰۰۰ کیلومتر) و کاملاً تمیز. بیمه شخص ثالث و بدنه تا پایان سال معتبر است و خودرو با باک پر و معاینه فنی تحویل داده می‌شود. مناسب سفرهای شهری و بین‌شهری و استفاده روزانه.",
-    images: ["/images/cars.svg"],
-    pricePerDay: 8_000_000,
+      "دوربین فول‌فریم بدون آینه نیکون Z6 II با حسگر ۲۴ مگاپیکسلی و لرزشگیر پنج‌محوره. گزینه‌ای متعادل برای عکاسی پرتره، عروسی و فیلم‌برداری ۴K با لنزهای سری Z.",
+    images: ["/images/cameras.svg"],
+    pricePerDay: 5_500_000,
     stock: 1,
     specifications: {
-      گیربکس: "دنده‌ای",
-      "سال تولید": "۱۴۰۰",
-      سوخت: "بنزین",
-      "کیلومتر کارکرد": "۴۰٬۰۰۰",
-      بیمه: "شخص ثالث و بدنه",
-      "تحویل در محل": "دارد",
+      حسگر: "فول‌فریم CMOS",
+      رزولوشن: "۲۴ مگاپیکسل",
+      مانت: "Nikon Z",
+      "فیلم‌برداری": "4K 60fps",
+      لرزشگیر: "۵ محوره (IBIS)",
+      "کارت حافظه": "۲ اسلات SD/CFexpress",
     },
   },
-  // photo: پراید/۲۰۶ جای خود را به تصویر واقعی پژو ۲۰۷ می‌دهد (slug ثابت مانده است)
   {
-    slug: "peugeot-206-tip2",
-    name: "پژو ۲۰۷ مدل ۱۳۹۶",
-    categorySlug: "laptops",
+    slug: "fujifilm-xt4",
+    name: "دوربین فوجی‌فیلم X-T4",
+    categorySlug: "cameras",
     providerEmail: "provider@rentino.ir",
-    brand: "ایران‌خودرو",
+    brand: "Fujifilm",
     description:
-      "پژو ۲۰۷ مدل ۱۳۹۶ با موتور ۱.۶ لیتری، کولر سالم و لاستیک‌های نو. بدنه بدون خط و خش، سرویس دوره‌ای به‌موقع و بیمه معتبر. امکان تحویل در محل و اجاره روزانه، هفتگی یا ماهانه.",
-    images: ["/images/gear/peugeot-207.jpg"],
-    pricePerDay: 12_000_000,
+      "دوربین بدون آینه APS-C فوجی‌فیلم X-T4 با شبیه‌سازی رنگ‌های کلاسیک فوجی، لرزشگیر پنج‌محوره و صفحه‌نمایش چرخشی. محبوب برای عکاسی خیابانی و سفر.",
+    images: ["/images/cameras.svg"],
+    pricePerDay: 4_200_000,
     stock: 2,
     specifications: {
-      گیربکس: "دنده‌ای",
-      "سال تولید": "۱۳۹۶",
-      سوخت: "بنزین",
-      "حجم موتور": "۱.۶ لیتر",
-      کولر: "دارد",
-      لاستیک: "نو",
+      حسگر: "APS-C X-Trans CMOS 4",
+      رزولوشن: "۲۶ مگاپیکسل",
+      مانت: "Fujifilm X",
+      "فیلم‌برداری": "4K 60fps",
+      لرزشگیر: "۵ محوره (IBIS)",
+      "کارت حافظه": "۲ اسلات SD",
     },
   },
   {
-    slug: "samand-lx",
-    name: "سمند LX دوگانه‌سوز",
-    categorySlug: "sports",
+    slug: "dji-ronin-sc",
+    name: "گیمبال دی‌جی‌آی رونین SC",
+    categorySlug: "cameras",
     providerEmail: "provider@rentino.ir",
-    brand: "ایران‌خودرو",
+    brand: "DJI",
     description:
-      "سمند LX دوگانه‌سوز با موتور EF7، جادار و مطمئن برای سفرهای خانوادگی. مجهز به دو کیسه هوا، ترمز ABS و کولر. صندوق بزرگ و مصرف اقتصادی، گزینه‌ای مناسب برای سفرهای جاده‌ای.",
-    images: ["/images/cars.svg"],
-    pricePerDay: 10_000_000,
-    stock: 1,
+      "گیمبال سه‌محوره سبک دی‌جی‌آی رونین SC برای فیلم‌برداری روان با دوربین‌های بدون آینه و گوشی. وزن کم و تاشو، مناسب پروژه‌های مستند و تبلیغاتی.",
+    images: ["/images/cameras.svg"],
+    pricePerDay: 2_800_000,
+    stock: 2,
     specifications: {
-      گیربکس: "دنده‌ای",
-      "سال تولید": "۱۳۹۹",
-      سوخت: "دوگانه‌سوز (بنزین/CNG)",
-      "حجم موتور": "۱.۷ لیتر (EF7)",
-      "کیسه هوا": "۲ عدد",
-      ترمز: "ABS",
+      نوع: "گیمبال سه‌محوره",
+      "ظرفیت بار": "تا ۲ کیلوگرم",
+      باتری: "حدود ۱۱ ساعت",
+      وزن: "۱٫۲ کیلوگرم",
+      اتصال: "Bluetooth / Wi-Fi",
+      کاربرد: "دوربین بدون آینه و گوشی",
     },
   },
   // ---- Consoles (provider2@rentino.ir)
@@ -437,7 +437,7 @@ const ORDERS: SeedOrder[] = [
   {
     id: "aaaaaaaa-0003-4003-8003-000000000003",
     customerEmail: "customer2@rentino.ir",
-    gearSlug: "pride-131-1400",
+    gearSlug: "nikon-z6-ii",
     quantity: 1,
     startOffset: 3,
     endOffset: 7,
@@ -480,10 +480,10 @@ const REVIEWS: SeedReview[] = [
     comment: "دوربین خوبی بود، فقط کیف حمل نداشت. در کل راضی بودم.",
   },
   {
-    gearSlug: "pride-131-1400",
+    gearSlug: "nikon-z6-ii",
     customerEmail: "customer2@rentino.ir",
     rating: 4,
-    comment: "ماشین تمیز و کم‌مصرف بود، مناسب سفر شهری.",
+    comment: "بدنه تمیز و لنز سالم بود؛ برای عکاسی سفر انتخاب خوبی بود.",
   },
   {
     gearSlug: "macbook-air-m2",
@@ -607,6 +607,31 @@ async function main(): Promise<void> {
       stock: gear.stock,
       pricePerDay: gear.pricePerDay,
     });
+  }
+
+  // Listings that were dropped from GEAR (e.g. the miscategorised cars) must
+  // not linger in an already-seeded database. Anything with a rental history
+  // is deactivated instead of deleted so past orders keep their references.
+  const seededSlugs = GEAR.map((item) => item.slug);
+  const stale = await prisma.gearItem.findMany({
+    where: {
+      slug: { notIn: seededSlugs },
+      provider: { email: { endsWith: "@rentino.ir" } },
+    },
+    select: { id: true, _count: { select: { orderItems: true } } },
+  });
+  for (const item of stale) {
+    if (item._count.orderItems > 0) {
+      await prisma.gearItem.update({
+        where: { id: item.id },
+        data: { isActive: false },
+      });
+    } else {
+      await prisma.gearItem.delete({ where: { id: item.id } });
+    }
+  }
+  if (stale.length) {
+    console.log(`seed: removed/deactivated ${stale.length} stale listing(s)`);
   }
 
   // --- orders + payments ---------------------------------------------------

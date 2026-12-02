@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — lint, typecheck, build, unit tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: rentino
+          POSTGRES_PASSWORD: rentino
+          POSTGRES_DB: rentino
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rentino -d rentino"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: .
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Prepare test database
+        env:
+          DATABASE_URL: postgresql://rentino:rentino@localhost:5432/rentino_test?schema=public
+        run: |
+          PGPASSWORD=rentino psql -h localhost -U rentino -d postgres -c 'CREATE DATABASE rentino_test;' || true
+          npx prisma migrate deploy
+
+      - name: End-to-end tests
+        env:
+          TEST_DATABASE_URL: postgresql://rentino:rentino@localhost:5432/rentino_test?schema=public
+        run: npm run test:e2e
