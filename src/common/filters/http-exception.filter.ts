@@ -11,6 +11,7 @@ import { Request, Response } from "express";
 export interface ErrorEnvelope {
   success: false;
   message: string;
+  code?: string;
   errors?: Record<string, string[]>;
 }
 
@@ -30,6 +31,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = "خطای داخلی سرور رخ داد";
     let errors: Record<string, string[]> | undefined;
+    let code: string | undefined;
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -44,6 +46,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
         } else if (typeof payload.message === "string") {
           message = payload.message;
         }
+        if (typeof payload.code === "string") {
+          code = payload.code;
+        }
         if (payload.errors && typeof payload.errors === "object") {
           errors = payload.errors as Record<string, string[]>;
         }
@@ -57,6 +62,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     const envelope: ErrorEnvelope = { success: false, message };
+    if (code) {
+      envelope.code = code;
+    }
     if (errors) {
       envelope.errors = errors;
     }
