@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_FILTER, APP_INTERCEPTOR } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
+import { AiSearchModule } from "./ai-search/ai-search.module";
 import { AuthModule } from "./auth/auth.module";
 import { BlogModule } from "./blog/blog.module";
 import { CategoriesModule } from "./categories/categories.module";
@@ -36,6 +37,7 @@ import { UsersModule } from "./users/users.module";
     UploadsModule,
     CategoriesModule,
     GearModule,
+    AiSearchModule,
     RentalsModule,
     PaymentsModule,
     ReviewsModule,
